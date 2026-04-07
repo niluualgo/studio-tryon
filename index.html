@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Try-On</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0a;
+            --surface-color: #111111;
+            --border-color: #333333;
+            --border-hover: #666666;
+            --text-primary: #ededed;
+            --text-secondary: #888888;
+            --accent: #ffffff;
+            --accent-hover: #cccccc;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            text-align: center;
+            padding: 60px 20px;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1 {
+            font-weight: 500;
+            letter-spacing: -1.5px;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+        }
+
+        .upload-section {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .box {
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 24px;
+            width: 280px;
+            height: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .box:hover {
+            border-color: var(--border-hover);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.03);
+        }
+
+        .box h3 {
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+        }
+
+        input[type="file"] {
+            font-size: 13px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: var(--bg-color);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            margin-right: 12px;
+            transition: background 0.2s, border 0.2s;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: #1a1a1a;
+            border-color: var(--border-hover);
+        }
+
+        img.preview-img {
+            max-width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            display: none;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        button.primary-btn {
+            background: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 12px 32px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button.primary-btn:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        button.primary-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        button.primary-btn:disabled {
+            background: var(--surface-color);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            cursor: not-allowed;
+        }
+
+        button.secondary-btn {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px 32px;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button.secondary-btn:hover {
+            background: var(--surface-color);
+            border-color: var(--border-hover);
+        }
+
+        button.secondary-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Loading Spinner */
+        #loading-container {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        #loading-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        #result-container {
+            margin-top: 50px;
+            display: none;
+        }
+
+        #result-image {
+            max-width: 100%;
+            max-height: 600px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .error-text {
+            color: #ff453a;
+            margin-top: 24px;
+            font-weight: 500;
+            font-size: 14px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Studio Try-On</h1>
+
+    <div class="upload-section">
+        <div class="box">
+            <h3>Target Model</h3>
+            <input type="file" id="person-input" accept="image/*">
+            <img id="person-preview" class="preview-img" alt="Person Preview">
+        </div>
+
+        <div class="box">
+            <h3>Garment</h3>
+            <input type="file" id="garment-input" accept="image/*">
+            <img id="garment-preview" class="preview-img" alt="Garment Preview">
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button id="reset-btn" class="secondary-btn">Reset</button>
+        <button id="generate-btn" class="primary-btn" disabled>Generate Fit</button>
+    </div>
+    <p id="error-message" class="error-text"></p>
+
+    <div id="loading-container">
+        <div class="spinner"></div>
+        <div id="loading-text">Initializing AI Engine...</div>
+    </div>
+
+    <div id="result-container">
+        <img id="result-image" alt="Final Result">
+        <br>
+        <button id="download-btn" class="primary-btn" style="margin-top: 24px;">Save Image</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

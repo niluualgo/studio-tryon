@@ -1,0 +1,9 @@
+# Ignore the temporary uploads folder
+uploads/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Mac system files
+.DS_Store
